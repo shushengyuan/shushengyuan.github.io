@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Haoyang Yuan (袁昊洋)’s academic homepage, featuring research on infrared small target detection and vision–language learning.">
-  <title>Haoyang Yuan (袁昊洋) · Academic Homepage</title>
+  <meta name="description" content="YuanYun’s academic homepage, featuring research on infrared small target detection and vision–language learning.">
+  <title>YuanYun · Academic Homepage</title>
   <style>
     :root { color-scheme: light; --paper: #fff; --ink: #243139; --muted: #51616b; --blue: #145d76; --line: #dce4e8; }
     [data-theme="dark"] { color-scheme: dark; --paper: #15212a; --ink: #ebf2f5; --muted: #bccad2; --blue: #9edcf4; --line: #435661; }
@@ -14,30 +14,29 @@
     a:hover { text-decoration-thickness: .13em; }
     :is(a, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
     .site-header { border-bottom: 1px solid var(--line); }
-    .site-bar, .layout { width: min(76rem, calc(100% - 2.5rem)); margin-inline: auto; }
+    .site-bar, .layout, .site-footer { width: min(66rem, calc(100% - 3rem)); margin-inline: auto; }
     .site-bar { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; }
     .site-name { font-weight: 750; color: var(--ink); text-decoration: none; }
     .theme { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 50%; width: 2.5rem; height: 2.5rem; font: inherit; cursor: pointer; }
-    .layout { display: grid; grid-template-columns: 14rem minmax(0, 56rem); column-gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; padding-top: clamp(1.75rem, 3vw, 2.5rem); }
+    .layout { display: grid; grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr); gap: clamp(2rem, 6vw, 4.5rem); align-items: start; padding-top: clamp(2rem, 6vw, 4rem); }
     .portrait { display: block; width: min(100%, 10.5rem); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; padding: .3rem; border: 1px solid var(--line); }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: 1.75rem; line-height: 1.2; }
-    .handle, .metadata { color: var(--muted); }
-    .profile h2 { font-size: 1.125rem; margin-top: 1rem; border: 0; padding: 0; }
+    .handle, .metadata, time { color: var(--muted); }
+    .profile h2 { font-size: 1.25rem; margin-top: 1rem; border: 0; padding: 0; }
     .profile p { margin-top: .35rem; }
-    .profile-location { display: flex; align-items: center; gap: .45rem; color: var(--muted); }
-    .profile-location svg { width: 1rem; height: 1rem; fill: currentColor; }
-    .profile-links { display: flex; gap: .5rem; margin-top: .55rem; }
-    .profile-link { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--ink); border: 1px solid var(--line); border-radius: 50%; }
-    .profile-link:hover { color: var(--blue); border-color: currentColor; }
-    .profile-link svg { width: 1.3rem; height: 1.3rem; }
+    .profile ul { list-style: none; margin: 1rem 0 0; padding: 0; }
+    .profile li { margin-top: .4rem; }
     .bio { margin-top: .8rem; }
+    .bio + .bio { margin-top: .55rem; }
     section { margin-top: 2.1rem; }
     h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: .7rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
     h3 { font-size: 1.15rem; line-height: 1.4; }
-    .links { display: flex; flex-wrap: wrap; gap: .25rem .55rem; margin-top: .4rem; }
-    .publication .links a { color: #0000dd; border-inline-start: 1px solid var(--ink); padding-inline-start: .55rem; line-height: 1.15; text-decoration: underline; }
-    [data-theme="dark"] .publication .links a { color: #a4bcff; }
+    .news { list-style: none; margin: 0; padding: 0; }
+    .news li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .6rem; padding-block: .2rem; }
+    time { font-variant-numeric: tabular-nums; }
+    article > p { margin-top: .25rem; }
+    .links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .4rem; }
     .publication-heading { font-family: Georgia, serif; border-color: var(--muted); }
     .publication { display: grid; grid-template-columns: minmax(10rem, 32%) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-top: 1rem; }
     .publication + .publication { border-top: 1px solid var(--line); padding-top: 1rem; }
@@ -45,12 +44,12 @@
     .publication-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #fff; }
     .publication-details p { margin-top: .45rem; }
     .publication-authors, .publication-venue { font-style: italic; }
-    .publication-venue strong { color: #d00000; }
-    [data-theme="dark"] .publication-venue strong { color: #ff8b8b; }
-    main { padding-bottom: 3rem; }
+    .publication-venue strong { color: var(--blue); }
+    footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-block: 1.4rem 2.5rem; }
     @media (max-width: 44rem) {
       .layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
       .profile { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; }
+      .news li { grid-template-columns: 4.6rem minmax(0, 1fr); }
     }
     @media (max-width: 33rem) {
       .publication { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
@@ -61,39 +60,32 @@
 <body>
   <header class="site-header">
     <div class="site-bar">
-      <a class="site-name" href="./">Haoyang Yuan</a>
+      <a class="site-name" href="./">YuanYun</a>
       <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">☾</span></button>
     </div>
   </header>
   <div class="layout">
     <aside class="profile" aria-labelledby="profile-name">
-      <img class="portrait" src="avatar.png" alt="Haoyang Yuan (袁昊洋)’s GitHub avatar" width="168" height="168">
-      <h2 id="profile-name">Haoyang Yuan (袁昊洋)</h2>
+      <img class="portrait" src="avatar.png" alt="YuanYun’s GitHub avatar" width="168" height="168">
+      <h2 id="profile-name">YuanYun</h2>
       <p class="handle">National University of Defense Technology</p>
-      <p class="profile-location">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a8 8 0 0 0-8 8c0 5.2 6.6 11.2 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.2 20 15.2 20 10a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>
-        Changsha
-      </p>
-      <div class="profile-links">
-      <a class="profile-link github-icon" href="https://github.com/shushengyuan" aria-label="GitHub profile: shushengyuan">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.01-2.04-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.83 2.81 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.41 1.02.01 2.04.14 3 .41 2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.76.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.69.82.57C20.56 21.79 24 17.3 24 12 24 5.37 18.63 0 12 0Z"/>
-        </svg>
-      </a>
-      <a class="profile-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=yuanhaoyang0227%40gmail.com" aria-label="Email Haoyang Yuan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <rect x="3" y="5" width="18" height="14" rx="2"/>
-          <path d="m4 7 8 6 8-6"/>
-        </svg>
-      </a>
-      </div>
+      <ul><li><a href="https://github.com/shushengyuan">GitHub · @shushengyuan</a></li></ul>
     </aside>
     <main>
     <h1>Profile</h1>
-    <p class="bio">I received my M.S. degree from the Department of Computer Science and Engineering at <a href="https://www.cuhk.edu.hk/english/">The Chinese University of Hong Kong (CUHK)</a> in 2024 and my B.E. degree from the School of Computer Science and Technology at <a href="https://english.hust.edu.cn/">Huazhong University of Science and Technology (HUST)</a> in 2021.</p>
-    <p class="bio">I am currently studying Information and Communication Engineering at the <a href="https://english.nudt.edu.cn/">National University of Defense Technology (NUDT)</a>.</p>
-    <p class="bio">My research interests focus on <strong>infrared small target detection</strong> and <strong>vision–language learning</strong>.</p>
-    <p class="bio">🤝 <strong>I am open to research collaborations and discussions.</strong> <em>Please feel free to <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=yuanhaoyang0227%40gmail.com">contact me</a>.</em></p>
+    <p class="bio">I am currently studying Information and Communication Engineering at the National University of Defense Technology (NUDT).</p>
+    <p class="bio">I completed my undergraduate studies at the School of Computer Science and Technology, Huazhong University of Science and Technology (HUST), in 2021. I graduated from the Department of Computer Science and Engineering at The Chinese University of Hong Kong (CUHK) in 2024.</p>
+    <section aria-labelledby="research">
+      <h2 id="research">Research Interests</h2>
+      <p>My research interests focus on <strong>infrared small target detection</strong> and <strong>vision–language learning</strong>.</p>
+    </section>
+    <section aria-labelledby="news">
+      <h2 id="news">News</h2>
+      <ul class="news">
+        <li><time datetime="2026-11-02">2026.11</time><span>Version 2 of <a href="https://arxiv.org/abs/2608.07015v2">Understand Before Detect</a> is available on arXiv.</span></li>
+        <li><time datetime="2026-08-07">2026.08</time><span>Posted the first version of <a href="https://arxiv.org/abs/2608.07015v1">Understand Before Detect</a> on arXiv.</span></li>
+      </ul>
+    </section>
     <section aria-labelledby="publications">
       <h2 id="publications" class="publication-heading">Publications · 2027</h2>
       <article class="publication">
@@ -143,8 +135,16 @@
         </div>
       </article>
     </section>
+    <section aria-labelledby="projects">
+      <h2 id="projects">Open Source</h2>
+      <article>
+        <h3><a href="https://github.com/shushengyuan/BasicIRSTD">BasicIRSTD</a></h3>
+        <p>A PyTorch toolbox for training, testing, and benchmarking infrared small target detection methods.</p>
+      </article>
+    </section>
     </main>
   </div>
+  <footer class="site-footer"><a href="https://github.com/shushengyuan?tab=repositories">All GitHub repositories</a></footer>
   <script>
     const themeButton = document.querySelector('.theme');
     themeButton.addEventListener('click', () => {
