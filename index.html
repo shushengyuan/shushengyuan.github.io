@@ -22,7 +22,7 @@
     .portrait { display: block; width: min(100%, 10.5rem); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; padding: .3rem; border: 1px solid var(--line); }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: 1.75rem; line-height: 1.2; }
-    .handle, .metadata, time { color: var(--muted); }
+    .handle, .metadata { color: var(--muted); }
     .profile h2 { font-size: 1.25rem; margin-top: 1rem; border: 0; padding: 0; }
     .profile p { margin-top: .35rem; }
     .profile ul { list-style: none; margin: 1rem 0 0; padding: 0; }
@@ -32,9 +32,6 @@
     section { margin-top: 2.1rem; }
     h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: .7rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
     h3 { font-size: 1.15rem; line-height: 1.4; }
-    .news { list-style: none; margin: 0; padding: 0; }
-    .news li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .6rem; padding-block: .2rem; }
-    time { font-variant-numeric: tabular-nums; }
     article > p { margin-top: .25rem; }
     .links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .4rem; }
     .publication-heading { font-family: Georgia, serif; border-color: var(--muted); }
@@ -49,7 +46,6 @@
     @media (max-width: 44rem) {
       .layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
       .profile { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; }
-      .news li { grid-template-columns: 4.6rem minmax(0, 1fr); }
     }
     @media (max-width: 33rem) {
       .publication { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
@@ -78,13 +74,6 @@
     <section aria-labelledby="research">
       <h2 id="research">Research Interests</h2>
       <p>My research interests focus on <strong>infrared small target detection</strong> and <strong>vision–language learning</strong>.</p>
-    </section>
-    <section aria-labelledby="news">
-      <h2 id="news">News</h2>
-      <ul class="news">
-        <li><time datetime="2026-11-02">2026.11</time><span>Version 2 of <a href="https://arxiv.org/abs/2608.07015v2">Understand Before Detect</a> is available on arXiv.</span></li>
-        <li><time datetime="2026-08-07">2026.08</time><span>Posted the first version of <a href="https://arxiv.org/abs/2608.07015v1">Understand Before Detect</a> on arXiv.</span></li>
-      </ul>
     </section>
     <section aria-labelledby="publications">
       <h2 id="publications" class="publication-heading">Publications · 2027</h2>
