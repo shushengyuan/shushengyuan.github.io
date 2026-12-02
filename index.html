@@ -25,6 +25,8 @@
     .handle, .metadata { color: var(--muted); }
     .profile h2 { font-size: 1.125rem; margin-top: 1rem; border: 0; padding: 0; }
     .profile p { margin-top: .35rem; }
+    .profile-location { display: flex; align-items: center; gap: .45rem; color: var(--muted); }
+    .profile-location svg { width: 1rem; height: 1rem; fill: currentColor; }
     .profile-links { display: flex; gap: .5rem; margin-top: .55rem; }
     .profile-link { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--ink); border: 1px solid var(--line); border-radius: 50%; }
     .profile-link:hover { color: var(--blue); border-color: currentColor; }
@@ -68,6 +70,10 @@
       <img class="portrait" src="avatar.png" alt="Haoyang Yuan (袁昊洋)’s GitHub avatar" width="168" height="168">
       <h2 id="profile-name">Haoyang Yuan (袁昊洋)</h2>
       <p class="handle">National University of Defense Technology</p>
+      <p class="profile-location">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a8 8 0 0 0-8 8c0 5.2 6.6 11.2 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.2 20 15.2 20 10a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>
+        Changsha
+      </p>
       <div class="profile-links">
       <a class="profile-link github-icon" href="https://github.com/shushengyuan" aria-label="GitHub profile: shushengyuan">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
