@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="YuanYun’s academic homepage, featuring research on infrared small target detection and vision–language learning.">
+  <title>YuanYun · Academic Homepage</title>
+  <style>
+    :root { color-scheme: light; --ink: #20272b; --muted: #505d66; --blue: #174e83; --line: #c9d1d7; }
+    * { box-sizing: border-box; }
+    body { width: min(54rem, calc(100% - 2.5rem)); margin: 0 auto; color: var(--ink); background: #fff; font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; }
+    a { color: var(--blue); text-underline-offset: .18em; }
+    a:hover { color: #123452; }
+    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    header { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 5vw, 3rem); padding-block: clamp(2.5rem, 7vw, 4.5rem) 1rem; }
+    .portrait { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2.4rem, 7vw, 3rem); line-height: 1.15; }
+    .handle, .metadata, time { color: var(--muted); }
+    .profile p { margin-top: .35rem; }
+    .profile a { display: inline-block; margin-top: .5rem; }
+    section { margin-top: 2.1rem; }
+    h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: .7rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
+    h3 { font-size: 1.15rem; line-height: 1.4; }
+    .news { list-style: none; margin: 0; padding: 0; }
+    .news li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .6rem; padding-block: .2rem; }
+    time { font-variant-numeric: tabular-nums; }
+    article > p { margin-top: .25rem; }
+    .links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .4rem; }
+    footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-block: 1.4rem 2.5rem; }
+    @media (max-width: 32rem) {
+      header { grid-template-columns: 5.75rem minmax(0, 1fr); gap: 1rem; }
+      .news li { grid-template-columns: 4.6rem minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="portrait" src="avatar.png" alt="YuanYun’s GitHub avatar" width="144" height="144">
+    <div class="profile">
+      <h1>YuanYun</h1>
+      <p class="handle">@shushengyuan</p>
+      <a href="https://github.com/shushengyuan">GitHub</a>
+    </div>
+  </header>
+  <main>
+    <section aria-labelledby="bio">
+      <h2 id="bio">Brief Bio</h2>
+      <p>My research interests include <strong>infrared small target detection</strong> and <strong>vision–language learning</strong>. In JinSight, we explore how learning to understand infrared scenes can improve small target detection across imaging domains.</p>
+    </section>
+    <section aria-labelledby="news">
+      <h2 id="news">News</h2>
+      <ul class="news">
+        <li><time datetime="2026-11-02">2026.11</time><span>Version 2 of <a href="https://arxiv.org/abs/2608.07015v2">Understand Before Detect</a> is available on arXiv.</span></li>
+        <li><time datetime="2026-08-07">2026.08</time><span>Posted the first version of <a href="https://arxiv.org/abs/2608.07015v1">Understand Before Detect</a> on arXiv.</span></li>
+      </ul>
+    </section>
+    <section aria-labelledby="publications">
+      <h2 id="publications">Publications · 2026</h2>
+      <article>
+        <h3>Understand Before Detect: Vision–Language Learning for Omni-Domain Infrared Small Target Detection</h3>
+        <p><strong>Haoyang Yuan</strong>, Boyang Li, Yingqian Wang, Yimian Dai, Nuo Chen, Xinfei Huang, Shuqi Yi, Zaiping Lin, Weidong Sheng, Wei An</p>
+        <p class="metadata">arXiv preprint, 2026</p>
+        <div class="links">
+          <a href="https://arxiv.org/abs/2608.07015">Paper</a>
+          <a href="https://github.com/shushengyuan/OmniIRSTD-VL">Project repository</a>
+        </div>
+      </article>
+    </section>
+    <section aria-labelledby="projects">
+      <h2 id="projects">Open Source</h2>
+      <article>
+        <h3><a href="https://github.com/shushengyuan/BasicIRSTD">BasicIRSTD</a></h3>
+        <p>A PyTorch toolbox for training, testing, and benchmarking infrared small target detection methods.</p>
+      </article>
+    </section>
+  </main>
+  <footer><a href="https://github.com/shushengyuan?tab=repositories">All GitHub repositories</a></footer>
+</body>
+</html>
