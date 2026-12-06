@@ -35,6 +35,11 @@
     section { margin-top: 2.1rem; }
     h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: .7rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
     h3 { font-size: 1.15rem; line-height: 1.4; }
+    .experience-list { list-style: none; margin: 0; padding: 0; }
+    .experience-entry { padding-block: .45rem; }
+    .experience-entry + .experience-entry { border-top: 1px solid var(--line); }
+    .experience-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+    .experience-dates { color: var(--muted); font-size: .9375rem; }
     .links { display: flex; flex-wrap: wrap; gap: .25rem .55rem; margin-top: .4rem; }
     .publication .links a { color: #0000dd; border-inline-start: 1px solid var(--ink); padding-inline-start: .55rem; line-height: 1.15; text-decoration: underline; }
     [data-theme="dark"] .publication .links a { color: #a4bcff; }
@@ -94,6 +99,32 @@
     <p class="bio">I am currently studying Information and Communication Engineering at the <a href="https://english.nudt.edu.cn/">National University of Defense Technology (NUDT)</a>.</p>
     <p class="bio">My research interests focus on <strong>infrared small target detection</strong> and <strong>vision–language learning</strong>.</p>
     <p class="bio">🤝 <strong>I am open to research collaborations and discussions.</strong> <em>Please feel free to <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=yuanhaoyang0227%40gmail.com">contact me</a>.</em></p>
+    <section aria-labelledby="work-experience">
+      <h2 id="work-experience">Work Experience</h2>
+      <ul class="experience-list">
+        <li class="experience-entry">
+          <div class="experience-heading">
+            <h3>Formal AI</h3>
+            <p class="experience-dates"><time datetime="2026-10">Oct 2026</time> – Present</p>
+          </div>
+          <p>Research Intern</p>
+        </li>
+        <li class="experience-entry">
+          <div class="experience-heading">
+            <h3>Huawei 2012 Laboratories</h3>
+            <p class="experience-dates"><time datetime="2024-06">Jun 2024</time> – <time datetime="2024-11">Nov 2024</time></p>
+          </div>
+          <p>Research Intern, Pangu Models</p>
+        </li>
+        <li class="experience-entry">
+          <div class="experience-heading">
+            <h3>ByteDance</h3>
+            <p class="experience-dates"><time datetime="2021-07">Jul 2021</time> – <time datetime="2022-05">May 2022</time></p>
+          </div>
+          <p>Software Development Engineer, Product Research and Development · Beijing, China</p>
+        </li>
+      </ul>
+    </section>
     <section aria-labelledby="publications">
       <h2 id="publications" class="publication-heading">Publications · 2027</h2>
       <article class="publication">
