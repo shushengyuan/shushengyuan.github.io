@@ -35,11 +35,10 @@
     section { margin-top: 2.1rem; }
     h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: .7rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
     h3 { font-size: 1.15rem; line-height: 1.4; }
-    .experience-list { list-style: none; margin: 0; padding: 0; }
-    .experience-entry { padding-block: .45rem; }
-    .experience-entry + .experience-entry { border-top: 1px solid var(--line); }
-    .experience-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
-    .experience-dates { color: var(--muted); font-size: .9375rem; }
+    .experience-list, .experience-list ul { margin: 0; padding-inline-start: clamp(1.25rem, 3vw, 2rem); }
+    .experience-list { list-style-type: disc; }
+    .experience-list > li + li { margin-top: .75rem; }
+    .experience-list ul { list-style-type: circle; margin-top: .35rem; }
     .links { display: flex; flex-wrap: wrap; gap: .25rem .55rem; margin-top: .4rem; }
     .publication .links a { color: #0000dd; border-inline-start: 1px solid var(--ink); padding-inline-start: .55rem; line-height: 1.15; text-decoration: underline; }
     [data-theme="dark"] .publication .links a { color: #a4bcff; }
@@ -102,26 +101,23 @@
     <section aria-labelledby="work-experience">
       <h2 id="work-experience">Work Experience</h2>
       <ul class="experience-list">
-        <li class="experience-entry">
-          <div class="experience-heading">
-            <h3>Formal AI</h3>
-            <p class="experience-dates"><time datetime="2026-10">Oct 2026</time> – Present</p>
-          </div>
-          <p>Research Intern</p>
+        <li>
+          <h3>Formal AI</h3>
+          <ul>
+            <li>Research Intern, <time datetime="2026-10">Oct 2026</time> – Present</li>
+          </ul>
         </li>
-        <li class="experience-entry">
-          <div class="experience-heading">
-            <h3>Huawei 2012 Laboratories</h3>
-            <p class="experience-dates"><time datetime="2024-06">Jun 2024</time> – <time datetime="2024-11">Nov 2024</time></p>
-          </div>
-          <p>Research Intern, Pangu Models</p>
+        <li>
+          <h3>Pangu Models, Huawei 2012 Laboratories</h3>
+          <ul>
+            <li>Research Intern, <time datetime="2024-06">Jun 2024</time> – <time datetime="2024-11">Nov 2024</time></li>
+          </ul>
         </li>
-        <li class="experience-entry">
-          <div class="experience-heading">
-            <h3>ByteDance</h3>
-            <p class="experience-dates"><time datetime="2021-07">Jul 2021</time> – <time datetime="2022-05">May 2022</time></p>
-          </div>
-          <p>Software Development Engineer, Product Research and Development · Beijing, China</p>
+        <li>
+          <h3>Product Research and Development, ByteDance, Beijing, China</h3>
+          <ul>
+            <li>Software Development Engineer, <time datetime="2021-07">Jul 2021</time> – <time datetime="2022-05">May 2022</time></li>
+          </ul>
         </li>
       </ul>
     </section>
