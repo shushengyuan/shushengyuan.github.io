@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wZxlZtx59pSEKRZ+GoHMBZ6OOfB/aWm5D3AHXW55xIo='; style-src 'sha256-ehxFoIxy3OeJqgfnqdELhrFxAZUL7NKOFcQW6O+nMCM='; connect-src https://third-gate-board.yuanhaoyang0227.workers.dev; img-src 'self' data: blob:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JfamwftcDNl3P/rSJBUX0m/bIj+j7GVXYZ0l5Uxay3k='; style-src 'sha256-FFHbMLIsBYSAcNjR/kkK0j62/UfKZU2thg6+QsA8tJI='; connect-src https://third-gate-board.yuanhaoyang0227.workers.dev; img-src 'self' data: blob:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -180,15 +180,20 @@ h1{font-size:2.46cqw;letter-spacing:.03em;flex:none}
 #duration{max-width:7.2cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-aspect-ratio:6/5){h1{font-size:3.55cqw}#duration{max-width:11cqw}}
 
-#playMode{width:min(92vw,440px);padding:26px;color:#ffedcf;background:#111b31;border:1px solid #cbad76;border-radius:8px;text-align:left}
-#playMode::backdrop{background:#040817d9}
-#playMode h2{font-size:27px;letter-spacing:.03em;margin:0 0 15px}
-#playMode p{font:15px/1.65 system-ui;color:#e1e5ee;margin:8px auto}
-#playMode button{display:block;width:100%;min-height:44px;font-size:17px;margin:8px auto 14px;border:1px solid #edc989;background:#372f29;border-radius:4px}
-#playMode #playOnline{background:#8b2920}
-#playMode button:disabled{opacity:.55;cursor:default}
-#pickMode{color:#f8d791;font-size:max(1.1cqw,11px);text-decoration:underline;text-underline-offset:3px;margin:.4cqw auto}
-#gate #privacy{margin-top:.8cqw}
+#pickMode,#readyMode,#retryBoard{color:#f8d791;font:600 clamp(12px,1.2cqw,17px)/1.45 var(--kai);text-decoration:underline;text-underline-offset:4px;padding:.55em .8em;pointer-events:auto}
+#pickMode:hover,#readyMode:hover,#retryBoard:hover{color:#fff}
+#screenText:not(.ready) #readyMode{display:none}
+#gate #privacy{margin-top:.95cqw;line-height:1.55}
+#gate #sign:has(#knownBox:not([hidden])) h2{font-size:3.6cqw;margin:.65cqw auto}
+#gate #sign{max-height:100%;overflow-y:auto;scrollbar-width:thin}
+#sign>*{flex-shrink:0}
+@media(max-width:720px) and (max-aspect-ratio:6/5){
+  #gate #sign:has(#knownBox:not([hidden])) h2{font-size:23px}
+  #pickMode,#readyMode,#retryBoard{font-size:15px;padding:12px 14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #pickMode,#readyMode,#retryBoard{padding:3px 6px}
+}
 /* 窄屏保留画布比例，让登记、剧情和操作区使用独立的纵向空间。 */
 @media (max-width: 720px) and (max-aspect-ratio: 6/5) {
   #app{width:min(94vw,560px);margin:16px auto}
@@ -322,6 +327,7 @@ h1{font-size:2.46cqw;letter-spacing:.03em;flex:none}
 <div id="screenText" class="ready">
 <div class="panel" aria-live="polite"><div class="tag" id="label"></div><h2 id="heading"></h2><div id="narrative"></div></div>
 <div class="actions"><button class="act" id="primary"><span>开始闯关</span><kbd>Enter</kbd></button><button class="act alt" id="alt" hidden></button></div>
+<button id="readyMode" type="button" hidden></button>
 </div>
 <div id="gate" hidden>
   <form id="sign" autocomplete="off">
@@ -329,11 +335,11 @@ h1{font-size:2.46cqw;letter-spacing:.03em;flex:none}
     <h2>侠客留名</h2>
     <div id="knownBox" hidden>选择已有名号<div id="known"></div></div>
     <label for="nick" id="signLabel">初入皇城，请留下你的江湖名号</label>
-    <input id="nick" required maxlength="24" placeholder="输入昵称，限 1 至 12 字" enterkeyhint="go" spellcheck="false" aria-describedby="signError">
+    <input id="nick" required maxlength="24" placeholder="输入昵称，限 1 至 12 字" enterkeyhint="go" spellcheck="false" aria-describedby="signError privacy">
     <div id="signError" role="status"></div>
     <button id="registerBtn" class="act" type="submit">保存名号<kbd>Enter</kbd></button>
     <div id="privacy"></div>
-    <button id="pickMode" type="button">重新选择模式</button>
+    <div><button id="retryBoard" type="button" hidden>重新连接共享榜</button><button id="pickMode" type="button" hidden></button></div>
   </form>
 </div>
 <div id="saveError" role="alert" hidden><span></span><button type="button" id="retrySave">重试</button><button type="button" id="syncBtn">读取存档</button></div>
@@ -352,14 +358,6 @@ h1{font-size:2.46cqw;letter-spacing:.03em;flex:none}
 </section>
 <footer id="keys" aria-label="键盘操作"></footer>
 </main>
-<dialog id="playMode" aria-labelledby="modeTitle">
-  <h2 id="modeTitle">选择存档方式</h2>
-  <p>本机榜只保存在此浏览器，成绩不会上传。</p>
-  <button id="playLocal" type="button">玩本机榜</button>
-  <p>共享榜将向 Cloudflare 发送本游戏的浏览器公钥和签名、昵称、关卡动作和时间。榜上公开昵称、最高关卡、最快用时。请勿使用真实姓名。</p>
-  <p>此浏览器保留登录身份，清除站点数据后无法找回。两种存档分开，刷新可重新选择。</p>
-  <button id="playOnline" type="button">同意并进入共享榜</button>
-</dialog>
 <script>
 'use strict'
 function bootError(e){
@@ -5261,6 +5259,12 @@ function createBoardClient(api) {
       run:r?{stage:r.stage,phase:r.phase,elapsedMs:Math.max(0,(r.end||now)-r.start)}:null}
   }
   async function request(action,args){
+    if(remote && action==='register' && !state){
+      // 在首次主动登记时取得服务器版本。其他标签已经登录时直接恢复，避免误登记。
+      const initial=await remote('state')
+      if(initial.player)return initial
+      return remote(action,args,initial)
+    }
     if(remote)return remote(action,args,state)
     return local(action,args)
   }
@@ -5302,7 +5306,7 @@ function createBoardClient(api) {
       const guide=document.createElement('div')
       guide.className='tag';guide.textContent='登记后可续关，按 B 查看排行'
       $('keys').append(guide)
-      if(!old)$('nick').focus({preventScroll:true})
+      if(!old&&!(remote&&busy&&!state)&&!matchMedia('(pointer:coarse)').matches)$('nick').focus({preventScroll:true})
     }
   }
   function title(){
@@ -5321,16 +5325,19 @@ function createBoardClient(api) {
   async function sign(action,name){
     if(busy&&action!=='state')return
     busy=true;clearInput()
-    $('signError').textContent='';$('registerBtn').disabled=true
+    $('retryBoard').hidden=true
+    $('signError').textContent=remote&&action==='state'?'正在读取共享存档…':''
+    $('registerBtn').disabled=true
+    $('pickMode').disabled=action!=='state'
     try{
       if(action!=='state')mix.unlock()
-      accept(await request(action,{name}))
+      accept(await request(action,{name}));$('signError').textContent=''
       gate()
     }catch(e){
       if(!state||action==='state')gate()
       if($('gate').hidden)failure(e,()=>sign(action,name))
-      else $('signError').textContent=e.message
-    }finally{busy=false;$('registerBtn').disabled=false}
+      else {$('signError').textContent=e.message;$('retryBoard').hidden=!remote||action!=='state'}
+    }finally{busy=false;$('registerBtn').disabled=false;$('pickMode').disabled=false}
   }
   function failure(e,again){
     pending=again;$('saveError').hidden=false
@@ -5400,26 +5407,55 @@ function createBoardClient(api) {
     $('ranking').onclose=()=>{clearInput();mix.quiet(!!layer||document.hidden);document.activeElement?.blur()}
     $('retrySave').onclick=()=>{const fn=pending;pending=null;$('saveError').hidden=true;fn?.()}
     $('syncBtn').onclick=()=>{pending=null;$('saveError').hidden=true;sign('state')}
-    const choice=$('playMode'),api="https://third-gate-board.yuanhaoyang0227.workers.dev"
-    const selectMode=online=>{
-      if(online){
-        if(!api||location.origin!=="https://shushengyuan.github.io")return
-        remote=createBoardClient(api)
-        scope='Cloudflare 共享榜'
-        privacy='公开昵称和成绩，请勿使用真实姓名。\n此浏览器保留身份，刷新可重新选择模式。'
-        $('registerBtn').firstChild.nodeValue='注册并登录'
+    const api="https://third-gate-board.yuanhaoyang0227.workers.dev"
+    const available=!!api&&location.origin==="https://shushengyuan.github.io"
+    const sharedDefault=available&&new URL(location.href).searchParams.get('mode')!=='local'
+    if(available){
+      for(const button of [$('pickMode'),$('readyMode')]){
+        button.hidden=false
+        button.textContent=sharedDefault?'切换到本机榜':'切换到共享榜'
+        button.onclick=()=>{
+          if(busy && state?.player)return
+          const next=new URL(location.href)
+          next.search=sharedDefault?'?mode=local':''
+          next.hash=''
+          location.replace(next.href)
+        }
       }
-      $('scope').textContent=scope
-      $('privacy').textContent=privacy
-      choice.close()
-      sign('state')
     }
-    $('pickMode').onclick=()=>location.reload()
-    choice.addEventListener('cancel',e=>e.preventDefault())
-    $('playLocal').onclick=()=>selectMode(false)
-    $('playOnline').disabled=!api||location.origin!=="https://shushengyuan.github.io"
-    $('playOnline').onclick=()=>selectMode(true)
-    choice.showModal()
+    if(sharedDefault){
+      remote=createBoardClient(api)
+      scope='云端共享榜'
+      privacy='加入后向 Cloudflare 发送昵称、公钥、签名、关卡动作和时间。\n昵称、最高关卡与最快用时公开，请勿用真名。\n身份仅存此浏览器，清除站点数据后无法找回。'
+      $('registerBtn').firstChild.nodeValue='加入共享榜'
+      $('retryBoard').onclick=()=>sign('state')
+    }
+    $('scope').textContent=scope
+    $('privacy').textContent=privacy
+    if(!sharedDefault){sign('state');return}
+    // 只检查本游戏的对象数量。数据库不存在时中止建库，不生成身份、不联网。
+    async function hasIdentity(){
+      return new Promise(resolve=>{
+        const request=indexedDB.open('third-gate.device.v1')
+        request.onupgradeneeded=()=>request.transaction.abort()
+        request.onerror=request.onblocked=()=>resolve(false)
+        request.onsuccess=()=>{
+          const db=request.result
+          try{
+            const count=db.transaction('identity').objectStore('identity').count('current')
+            count.onsuccess=()=>resolve(count.result===1)
+            count.onerror=()=>resolve(false)
+          }catch{resolve(false)}finally{db.close()}
+        }
+      })
+    }
+    $('stage').classList.add('locked')
+    hasIdentity().catch(()=>false).then(known=>{
+      if(known){
+        gate()
+        sign('state')
+      }else{busy=false;gate()}
+    })
   }
   return {get state(){return state},get busy(){return busy},get blocked(){return busy||pending||!state?.player||$('ranking').open},
     get frozen(){return !!pending||$('ranking').open||busy&&mode!=='ready'},init,title,step,start,board,format,updateTimer}
