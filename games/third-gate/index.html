@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JfamwftcDNl3P/rSJBUX0m/bIj+j7GVXYZ0l5Uxay3k='; style-src 'sha256-FFHbMLIsBYSAcNjR/kkK0j62/UfKZU2thg6+QsA8tJI='; connect-src https://third-gate-board.yuanhaoyang0227.workers.dev; img-src 'self' data: blob:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TtPXUTP+HFcPFzJCtDFuubatzV2Xzd2p5INemrs5160='; style-src 'sha256-FFHbMLIsBYSAcNjR/kkK0j62/UfKZU2thg6+QsA8tJI='; connect-src https://third-gate-board.yuanhaoyang0227.workers.dev; img-src 'self' data: blob:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4689,7 +4689,9 @@ function scene(n,kind){
   times.length=n;total=times.reduce((v,w)=>v+w,0)
   phaseTime=0;dust=[];shock=stun=ko=0;impact=null;camW=470;camX=320;camH=74
   clearInput();notice();$('combo').hidden=true
-  battle=createCombat(eventFX,n+1);secs=99;leftTrail=rightTrail=1
+  battle=createCombat(eventFX,n+1);secs=99;rightTrail=1
+  if(kind!=='ready')battle.p.hp=roster.state?.run?.hp??battle.p.maxHp
+  leftTrail=battle.p.hp/battle.p.maxHp
   const weapon=document.createElement('small')
   weapon.textContent=['雁翎刀','宣花斧 · 圆盾','方天画戟','双金锏'][n]
   $('enemy').replaceChildren(weapon,chapters[n][1]);health()
@@ -4745,12 +4747,12 @@ function endFight(){
   phaseTime=0;mix.level(.72);mix.cue(mode)
   if(mode==='clear'){
     times[level]=99-secs;total+=times[level]
-    notice('破关','下一站　·　'+chapters[level+1][0],Infinity)
+    notice('破关','余血 '+battle.p.hp+'　·　下一站 '+chapters[level+1][0],Infinity)
     showPanel('clear','','','','继续入宫')
     roster.step('clear',level+1)
   }else if(mode==='lose'){
     showPanel('lose',stageTitle(),endReason==='time'?'时辰已尽':'惜败',
-      '天还未亮，再试一次。\n'+['按住 D 接近守卫，再按住 J 连斩。','校尉举盾时，用 K 重斩破防。','长戟刺得远。按空格闪到将军身后反击。','双锏连击两次。按住 L 格挡，或在首击前按 L 弹反。'][level],
+      '本关重试从 '+(roster.state?.run?.hp??100)+' 点血开始。\n'+['按住 D 接近守卫，再按住 J 连斩。','校尉举盾时，用 K 重斩破防。','长戟刺得远。按空格闪到将军身后反击。','双锏连击两次。按住 L 格挡，或在首击前按 L 弹反。'][level],
       '重试本关','返回序章')
   }else{
     total+=99-secs;places.forEach(p=>p.className='past')
@@ -5234,10 +5236,12 @@ function createBoardClient(api) {
     else if(action==='run'){
       const p=active(),r=p?.run,n=args.stage,a=args.action
       if(!p||p.id!==state.player?.id)throw Error('本机名号已变化，请读取存档。')
-      if(a==='start'&&n===1)p.run={stage:1,phase:'map',start:now}
+      if(a==='start'&&n===1)p.run={stage:1,phase:'map',start:now,hp:100}
       else if(!r)throw Error('没有挑战记录，请读取存档。')
       else if(a==='arrive'&&n===r.stage&&r.phase==='map')r.phase='fight'
       else if(a==='clear'&&n===r.stage&&r.phase==='fight'){
+        if(!Number.isInteger(args.hp)||args.hp<1||args.hp>(r.hp??100))throw Error('血量异常，请读取存档。')
+        r.hp=args.hp
         r.phase=n===4?'finished':'cleared'
         if(n===4){
           r.end=Math.max(now,r.start+1)
@@ -5256,7 +5260,7 @@ function createBoardClient(api) {
     const who=active(),r=who?.run,profile=({id,name,stage,bestMs})=>({id,name,stage,bestMs,cleared:!!bestMs})
     const board=profiles.slice().sort((a,b)=>(a.bestMs??Infinity)-(b.bestMs??Infinity)||b.stage-a.stage||a.reached-b.reached).map(profile)
     return {shared:false,player:who?profile(who):null,players:profiles.map(profile),board,
-      run:r?{stage:r.stage,phase:r.phase,elapsedMs:Math.max(0,(r.end||now)-r.start)}:null}
+      run:r?{stage:r.stage,phase:r.phase,hp:r.hp??100,elapsedMs:Math.max(0,(r.end||now)-r.start)}:null}
   }
   async function request(action,args){
     if(remote && action==='register' && !state){
@@ -5313,6 +5317,7 @@ function createBoardClient(api) {
     const r=state?.run
     const has=r&&r.phase!=='finished',n=has?r.stage+(r.phase==='cleared'?1:0):1
     $('screenText').classList.toggle('resuming',!!has)
+    $('label').textContent=has?'续关　·　余血 '+(r.hp??100)+' / 100':'四关共用 100 点血　·　过关不回血'
     if(has){
       $('primary').firstElementChild.textContent='继续 · '+chapters[n-1][0]
       $('alt').hidden=false;$('alt').textContent='从头挑战'
@@ -5347,7 +5352,10 @@ function createBoardClient(api) {
     if(busy||pending||!state?.player)return
     clearInput();busy=true
     try{
-      accept(await request('run',{action,stage}))
+      const args={action,stage}
+      if(action==='start')args.hp=100
+      if(action==='clear')args.hp=battle.p.hp
+      accept(await request('run',args))
       done?.(state.run)
     }catch(e){failure(e,()=>step(action,stage,done))}
     finally{busy=false}
@@ -5426,7 +5434,9 @@ function createBoardClient(api) {
     if(sharedDefault){
       remote=createBoardClient(api)
       scope='云端共享榜'
-      privacy='加入后向 Cloudflare 发送昵称、公钥、签名、关卡动作和时间。\n昵称、最高关卡与最快用时公开，请勿用真名。\n身份仅存此浏览器，清除站点数据后无法找回。'
+      privacy=''
+      $('privacy').hidden=true
+      $('nick').setAttribute('aria-describedby','signError')
       $('registerBtn').firstChild.nodeValue='加入共享榜'
       $('retryBoard').onclick=()=>sign('state')
     }
