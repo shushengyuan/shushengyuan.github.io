@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uxZ3l0oAjRzMfktuo19ujPLH90gwmDxcCtwbe1HCXw8='; style-src 'sha256-f7PXTEJNH8VC39CQMP6IL1B4BWGciy2H5nyp7OsnVW4='; connect-src 'none'; img-src 'self' data: blob:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wZxlZtx59pSEKRZ+GoHMBZ6OOfB/aWm5D3AHXW55xIo='; style-src 'sha256-ehxFoIxy3OeJqgfnqdELhrFxAZUL7NKOFcQW6O+nMCM='; connect-src https://third-gate-board.yuanhaoyang0227.workers.dev; img-src 'self' data: blob:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -180,6 +180,15 @@ h1{font-size:2.46cqw;letter-spacing:.03em;flex:none}
 #duration{max-width:7.2cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-aspect-ratio:6/5){h1{font-size:3.55cqw}#duration{max-width:11cqw}}
 
+#playMode{width:min(92vw,440px);padding:26px;color:#ffedcf;background:#111b31;border:1px solid #cbad76;border-radius:8px;text-align:left}
+#playMode::backdrop{background:#040817d9}
+#playMode h2{font-size:27px;letter-spacing:.03em;margin:0 0 15px}
+#playMode p{font:15px/1.65 system-ui;color:#e1e5ee;margin:8px auto}
+#playMode button{display:block;width:100%;min-height:44px;font-size:17px;margin:8px auto 14px;border:1px solid #edc989;background:#372f29;border-radius:4px}
+#playMode #playOnline{background:#8b2920}
+#playMode button:disabled{opacity:.55;cursor:default}
+#pickMode{color:#f8d791;font-size:max(1.1cqw,11px);text-decoration:underline;text-underline-offset:3px;margin:.4cqw auto}
+#gate #privacy{margin-top:.8cqw}
 /* 窄屏保留画布比例，让登记、剧情和操作区使用独立的纵向空间。 */
 @media (max-width: 720px) and (max-aspect-ratio: 6/5) {
   #app{width:min(94vw,560px);margin:16px auto}
@@ -324,6 +333,7 @@ h1{font-size:2.46cqw;letter-spacing:.03em;flex:none}
     <div id="signError" role="status"></div>
     <button id="registerBtn" class="act" type="submit">保存名号<kbd>Enter</kbd></button>
     <div id="privacy"></div>
+    <button id="pickMode" type="button">重新选择模式</button>
   </form>
 </div>
 <div id="saveError" role="alert" hidden><span></span><button type="button" id="retrySave">重试</button><button type="button" id="syncBtn">读取存档</button></div>
@@ -342,6 +352,14 @@ h1{font-size:2.46cqw;letter-spacing:.03em;flex:none}
 </section>
 <footer id="keys" aria-label="键盘操作"></footer>
 </main>
+<dialog id="playMode" aria-labelledby="modeTitle">
+  <h2 id="modeTitle">选择存档方式</h2>
+  <p>本机榜只保存在此浏览器，成绩不会上传。</p>
+  <button id="playLocal" type="button">玩本机榜</button>
+  <p>共享榜将向 Cloudflare 发送本游戏的浏览器公钥和签名、昵称、关卡动作和时间。榜上公开昵称、最高关卡、最快用时。请勿使用真实姓名。</p>
+  <p>此浏览器保留登录身份，清除站点数据后无法找回。两种存档分开，刷新可重新选择。</p>
+  <button id="playOnline" type="button">同意并进入共享榜</button>
+</dialog>
 <script>
 'use strict'
 function bootError(e){
@@ -5104,7 +5122,94 @@ function render(){
 // 本机记录与在线记录分开，不上传历史存档。
 const roster=(()=>{
   const storageKey='third-gate.local.v1'
-  const scope='本机榜 · 仅此浏览器',privacy='昵称和成绩只存于此浏览器，不会上传。\n清除站点数据后无法找回。'
+// 只在玩家主动选择共享模式后进入。私钥仅在当前站点的浏览器存储中使用。
+function signedBytes(api, site, method, path, time, version, player, key, body) {
+  return new TextEncoder().encode(JSON.stringify(
+    ['third-gate/v1', api, site, method, path, time, version, player, key, body]))
+}
+
+function createBoardClient(api) {
+  const site = 'https://shushengyuan.github.io'
+  const b64 = value => btoa(String.fromCharCode(...new Uint8Array(value)))
+  let pendingIdentity
+  async function openIdentity() {
+    const db = await new Promise((ok, fail) => {
+      const request = indexedDB.open('third-gate.device.v1', 1)
+      request.onupgradeneeded = () => request.result.createObjectStore('identity')
+      request.onblocked = request.onerror = () => fail(Error('无法打开此游戏的浏览器身份。'))
+      request.onsuccess = () => ok(request.result)
+    })
+    // 先读后生成。并发首次打开时，在写事务内再次确认，避免覆盖另一个标签的身份。
+    function getOrSave(pair) {
+      return new Promise((ok, fail) => {
+        const tx = db.transaction('identity', pair ? 'readwrite' : 'readonly')
+        const store = tx.objectStore('identity')
+        const read = store.get('current')
+        let identity
+        read.onsuccess = () => {
+          identity = read.result
+          if (!identity && pair) {
+            identity = pair
+            store.add(pair, 'current')
+          }
+        }
+        tx.oncomplete = () => ok(identity)
+        tx.onabort = () => fail(Error('浏览器身份保存失败。'))
+      })
+    }
+    try {
+      const pair = await getOrSave() || await getOrSave(await crypto.subtle.generateKey(
+        { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign','verify']))
+      if (pair.privateKey.extractable !== false) throw Error('身份格式异常。')
+      const key = b64(await crypto.subtle.exportKey('raw', pair.publicKey))
+      return { key, privateKey:pair.privateKey }
+    } finally { db.close() }
+  }
+  return async function remote(action, args, state, retry = true) {
+    if (location.origin !== site || !api || !['state','register','login','logout','run'].includes(action)) {
+      throw Error('共享榜地址未配置。')
+    }
+    const read = action === 'state', method = read ? 'GET' : 'POST'
+    if (!read && !Number.isSafeInteger(state?.version)) throw Error('请刷新后重新连接共享榜。')
+    const path = '/api/' + action, version = String(read ? 0 : state.version)
+    const player = action === 'run' ? state.player.id : ''
+    const body = read ? '' : JSON.stringify(action === 'logout' ? {} : args)
+    let headers
+    try {
+      const { key, privateKey } = await (pendingIdentity ??= openIdentity())
+      const time = String(Date.now())
+      const message = signedBytes(api, site, method, path, time, version, player, key, body)
+      const signature = b64(await crypto.subtle.sign({name:'ECDSA', hash:'SHA-256'}, privateKey, message))
+      headers = { 'X-Board-Key':key, 'X-Board-Time':time, 'X-Board-Version':version, 'X-Board-Signature':signature }
+      if (!read) headers['Content-Type'] = 'application/json'
+      if (player) headers['X-Player-Id'] = player
+    } catch {
+      pendingIdentity = undefined
+      throw Error('无法使用浏览器身份。请检查 HTTPS 和站点数据权限。')
+    }
+    let response, value
+    try {
+      response = await fetch(api + path, {method, headers, body:read ? undefined : body,
+        cache:'no-store', credentials:'omit', mode:'cors', redirect:'error',
+        referrerPolicy:'no-referrer', signal:AbortSignal.timeout(8000)})
+      value = await response.json()
+      if (value?.shared !== true) throw Error()
+    } catch { throw Error('共享榜连接失败，请重试。没有转存到本机榜。') }
+    if (response.status === 429 && retry && Number.isInteger(value.retryAfterMs) &&
+        value.retryAfterMs > 0 && value.retryAfterMs <= 3500) {
+      await new Promise(ok => setTimeout(ok, value.retryAfterMs + 50))
+      return remote(action, args, state, false)
+    }
+    if (!response.ok) throw Error(value.error || '共享榜未确认保存，请重试或读取存档。')
+    if (!Number.isSafeInteger(value.version) || !Array.isArray(value.players) || !Array.isArray(value.board) ||
+        (action === 'run' && (value.player?.id !== player || !value.run))) {
+      throw Error('共享榜返回异常，请读取存档。')
+    }
+    return value
+  }
+}
+
+  let remote=null,scope='本机榜 · 仅此浏览器',privacy='昵称和成绩只存于此浏览器，不会上传。\n清除站点数据后无法找回。'
   let state=null,busy=true,stamp=0,pending=null,lastSec=-1
   const format=(ms,precise=true)=>{
     const pad=n=>('0'+n).slice(-2)
@@ -5156,6 +5261,7 @@ const roster=(()=>{
       run:r?{stage:r.stage,phase:r.phase,elapsedMs:Math.max(0,(r.end||now)-r.start)}:null}
   }
   async function request(action,args){
+    if(remote)return remote(action,args,state)
     return local(action,args)
   }
   function accept(v){
@@ -5247,8 +5353,8 @@ const roster=(()=>{
   }
   function drawBoard(v){
     const index=v.board.findIndex(p=>p.id===v.player?.id)
-    $('rankScope').textContent=scope+'　·　共 '+v.board.length+' 个名号'
-    $('record').textContent=index<0?'未登录':v.player.name+'　 第 '+(index+1)+' 名'+(v.player.bestMs?'　 个人最佳 '+format(v.player.bestMs):'　 尚未通关')
+    $('rankScope').textContent=(remote?scope+'　·　前 50 名':scope+'　·　共 '+v.board.length+' 个名号')
+    $('record').textContent=index<0?(remote&&v.player?v.player.name+'　未进入前 50 名':'未登录'):v.player.name+'　 第 '+(index+1)+' 名'+(v.player.bestMs?'　 个人最佳 '+format(v.player.bestMs):'　 尚未通关')
     const rows=document.createDocumentFragment()
     v.board.forEach((p,i)=>{
       const tr=document.createElement('tr')
@@ -5259,12 +5365,16 @@ const roster=(()=>{
       rows.append(tr)
     })
     $('rows').replaceChildren(rows);$('rankEmpty').hidden=!!v.board.length
-    $('rule').textContent='本机榜只比较此浏览器的名号。'+'\n通关者按最快用时排名，其余按最高关卡排名。暂停、重试和离线都计时。'
+    $('rule').textContent=(remote?'共享榜只列前 50 名，按服务器时间计时。':'本机榜只比较此浏览器的名号。')+'\n通关者按最快用时排名，其余按最高关卡排名。暂停、重试和离线都计时。'
   }
   async function board(){
     if(busy||pending||!state?.player||mode==='ko')return
     clearInput();busy=true
-    drawBoard(state)
+    if(remote){
+      $('rankScope').textContent=scope+'　·　前 50 名'
+      $('record').textContent='正在读取共享榜…'
+      $('rows').replaceChildren();$('rankEmpty').hidden=true;$('rule').textContent=''
+    }else drawBoard(state)
     if(!$('ranking').open){$('ranking').showModal();mix.quiet(true)}
     try{
       const v=await request('state')
@@ -5274,12 +5384,10 @@ const roster=(()=>{
       }
       accept(v);drawBoard(v)
       if(mode==='ready'&&!layer)title()
-    }catch(e){$('record').textContent=e.message+' 正显示上次记录。'}
+    }catch(e){$('record').textContent=e.message+(remote?' 未能获取共享榜。':' 正显示上次记录。')}
     finally{busy=false}
   }
   function init(){
-    $('scope').textContent=scope
-    $('privacy').textContent=privacy
     $('sign').onsubmit=e=>{e.preventDefault();sign('register',$('nick').value)}
     $('switchBtn').onclick=()=>{
       $('switchBtn').blur()
@@ -5292,7 +5400,26 @@ const roster=(()=>{
     $('ranking').onclose=()=>{clearInput();mix.quiet(!!layer||document.hidden);document.activeElement?.blur()}
     $('retrySave').onclick=()=>{const fn=pending;pending=null;$('saveError').hidden=true;fn?.()}
     $('syncBtn').onclick=()=>{pending=null;$('saveError').hidden=true;sign('state')}
-    sign('state')
+    const choice=$('playMode'),api="https://third-gate-board.yuanhaoyang0227.workers.dev"
+    const selectMode=online=>{
+      if(online){
+        if(!api||location.origin!=="https://shushengyuan.github.io")return
+        remote=createBoardClient(api)
+        scope='Cloudflare 共享榜'
+        privacy='公开昵称和成绩，请勿使用真实姓名。\n此浏览器保留身份，刷新可重新选择模式。'
+        $('registerBtn').firstChild.nodeValue='注册并登录'
+      }
+      $('scope').textContent=scope
+      $('privacy').textContent=privacy
+      choice.close()
+      sign('state')
+    }
+    $('pickMode').onclick=()=>location.reload()
+    choice.addEventListener('cancel',e=>e.preventDefault())
+    $('playLocal').onclick=()=>selectMode(false)
+    $('playOnline').disabled=!api||location.origin!=="https://shushengyuan.github.io"
+    $('playOnline').onclick=()=>selectMode(true)
+    choice.showModal()
   }
   return {get state(){return state},get busy(){return busy},get blocked(){return busy||pending||!state?.player||$('ranking').open},
     get frozen(){return !!pending||$('ranking').open||busy&&mode!=='ready'},init,title,step,start,board,format,updateTimer}
